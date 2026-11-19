@@ -1,0 +1,2 @@
+"model","prompt_id","records","failures","mention_precision","mention_recall","mention_f1","relationship_accuracy_on_matched","correct_pair_recall","correct_pair_f1","exact_record_rate","median_seconds"
+"llama3.1:8b","mdss_rules_v2",32,0,0.814814814814815,0.936170212765957,0.871287128712871,0.954545454545455,0.893617021276596,0.831683168316832,0.75,7.37155055999756

@@ -46,8 +46,12 @@ check_phi_followup <- function() {
 
 # Same model, prompt, minimal schema, temperature, seed and output-token limit.
 # Copies of inputs, labels and complete configuration are saved with every run.
-run_phi_followup <- function(output_dir=file.path('experiments','results'),
-                             labels_reviewed=FALSE) {
+run_phi_followup <- function(
+  output_dir = file.path("experiments", "results"),
+  labels_reviewed = FALSE,
+  model = "phi4-mini:3.8b",
+  prompt_id = "mdss_rules_v2"
+) {
   if (!isTRUE(labels_reviewed)) stop(
     'Review fixtures.csv and reference_labels.csv first. Then pass labels_reviewed=TRUE. ',
     'This confirms your review, not independent annotation or approval for real data.')
@@ -55,7 +59,6 @@ run_phi_followup <- function(output_dir=file.path('experiments','results'),
     stop('Missing package: ',pkg)
   check_phi_followup()
   fixtures <- phi_followup_fixtures()
-  model <- 'phi4-mini:3.8b'; prompt_id <- 'mdss_rules_v2'
   prompt <- gi_eval_prompts()[[prompt_id]]
   dir.create(output_dir,recursive=TRUE,showWarnings=FALSE)
   run_dir <- tempfile(pattern=paste0('phi_followup_',format(Sys.time(),'%Y%m%d_%H%M%S'),'_'),tmpdir=output_dir)
