@@ -1,0 +1,291 @@
+---
+title: "MICOM GI Project Progress Log"
+author: "Alvaro Hurtado | MI-Support"
+date: "December 3, 2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    number_sections: true
+---
+
+# What I am working on now
+
+I am building a local R workflow that turns free-text food exposure answers from the Michigan Disease Surveillance System (MDSS) into rows that a local health department can inspect and analyze. The workflow needs to keep the original answer and the visit it came from, identify the foods mentioned, and distinguish foods the respondent ate from foods someone else ate, explicit denials, and unclear answers.
+
+The synthetic demo now preserves the visit information, produces a food-level CSV, and adds standardized food names and manual review fields. I ran the food export helper and both review flag checks in my local R console. The next code change is to call the review helpers inside the existing extraction workflow so a fresh run writes the review outputs automatically.
+
+## The commands I ran most recently
+
+I saved the helper at `R/extraction/mdss_review_export.R` and sourced it from the `lchd_gi_text` project root. In the console, `food_rows` was undefined because I had loaded the functions but had not loaded the data. Reading `mdss_demo_output.csv` by filename also failed because it was outside the working directory. I used the file picker to load the downloaded CSV. Then I applied the helper, wrote the updated CSV, and printed the destination.
+
+```{r recent-export, eval=FALSE}
+source("R/extraction/mdss_review_export.R")
+food_rows <- read.csv(file.choose(), colClasses = "character")
+food_export <- mdss_review_food_rows(food_rows)
+output_path <- file.path(getwd(), "mdss_demo_output_review.csv")
+write.csv(food_export, output_path, row.names = FALSE, na = "")
+print(output_path)
+```
+
+I selected the original five-row demo in the file picker. The printed path ended in `lchd_gi_text/mdss_demo_output_review.csv`. The input was the CSV from the earlier synthetic demo. This console run did not call Ollama. I then tested one unclear food row and one failed visit directly in R, with the results recorded below.
+
+## Files I am using
+
+| Location | Contents |
+|---|---|
+| [R/extraction/mdss_review_export.R](R/extraction/mdss_review_export.R) | Food standardization and food- and visit-level review functions |
+| [experiments/evaluate_relationships.R](experiments/evaluate_relationships.R) | Development fixtures, prompt variants, structured output, scorer, and run archiving |
+| [experiments/phi_followup/](experiments/phi_followup/) | Frozen scorer snapshot, follow-up runner, 32 fictional answers, 47 reference rows, and run instructions |
+| [experiments/MDSS_rules_v2_experiment_record.md](experiments/MDSS_rules_v2_experiment_record.md) | Frozen Llama prompt comparison with scores and error table |
+| [data/](data/) | Original synthetic demo CSV, updated demo CSV, expected food examples, and example visit-status rows |
+| [docs/](docs/) | November 19 progress report, file-by-file documentation, written food-event specification, and review export notes |
+
+The examples in this folder are fictional. I work in the `lchd_gi_text` checkout in Cursor. I am keeping the synthetic inputs, expected labels, and example exports here so I can compare them as the workflow changes. The model results below are from my earlier runs.
+
+# How the workflow changed
+
+## 1. Local Ollama and a first structured R call
+
+The project already had an Ollama layer with configuration, a loopback HTTP API client, service control, model listing, installation checks, and system diagnostics under `R/ollama/`. `R/setup_dependencies.R` handles project dependencies, including `ellmer` and `vitals`. `R/load_project.R` sources runtime files in order. `SampleUser.R` provided a starting point for getting local Ollama running.
+
+I confirmed that R could call a local Ollama model through `create_reconciliation_chat()` and `chat$chat_structured()`. An early test used `llama3.2:1b` on “For lunch I ate chicken and rice. I did not eat salad.” The call returned structured event and food data. Inspecting raw model responses showed that some omissions and attribution errors originated in the model output. I also observed evidence wording that the model returned even though it did not appear in the answer. Structured JSON established that the output schema worked, while the extraction still needed evaluation against the actual text.
+
+Two setup issues came up on Windows. I initially entered R functions in PowerShell and moved those calls into the R console. The legacy specification contained a `here::i_am()` path that did not match its checkout location, which prevented sourcing. I resolved the path issue, added the needed files to the loader sequence, and restored the missing `narrative_system_prompt()` before rerunning the chat.
+
+### How I loaded the project and checked the model
+
+I opened an R session from the checkout root and sourced the project loader. Its `function_files` vector controls which files R loads. I checked the loader in a fresh session after resolving the legacy `here::i_am()` issue. For the model check, `ollama_config()` supplies the local address and `ollama_model_list()` queries the installed models. The early structured extraction used the installed `llama3.2:1b` tag. I used the returned structured object and the original sentence side by side to inspect food wording, relationship labels, and whether the evidence appeared in the source.
+
+```{r project-setup, eval=FALSE}
+# Run in the lchd_gi_text checkout with the project dependencies available.
+getwd()
+source("R/load_project.R")
+ollama_model_list(ollama_config())
+```
+
+## 2. Modular schema and prompt experiments
+
+The legacy registry in `R/extraction_specifications_legacy/extraction_spec.R` defines fields by interview, event, and food scope. The interview level covers onset and review information. The event level covers timing, meal, source, and event review information. The food level covers wording, explicit components, respondent relationship, uncertainty, evidence, and review fields. A lighter specification can request fewer components when testing small local models.
+
+| File in the checkout | Contribution and status |
+|---|---|
+| `R/load_project.R` | Updated the source sequence for interactive use. Source the specification before the compiler and other code that relies on it. |
+| `R/extraction_specifications_legacy/extraction_spec.R` | Existing machine-readable registry. Resolved the stale path that blocked loading. |
+| `R/extraction/extraction_schema.R` | Added the compiler for nested JSON Schema and ellmer structured types. Both default and full specifications compiled locally. |
+| `R/extraction/extraction_prompt.R` | Added system and user prompt builders for standalone narratives. Interview date is context for interpretation. |
+| `R/extraction/event_food_schema.R` | Added a full schema for one MDSS food answer. It describes food wording, components, relationship, source uncertainty, and evidence. |
+| `R/extraction/event_food_prompt.R` | Added the corresponding per-event instructions and examples. |
+| `experiments/baseline_relationships.R` | Ran an early smoke test. In the reported run, three illustrative inputs yielded nine correct food and relationship pairs. |
+
+The full per-event schema and the standalone narrative prototype are distinct from the benchmark. The benchmark requests only `food_text` and `respondent_relationship`. Evidence support, component extraction, source uncertainty, and date correctness require separate checks.
+
+### How I went from field definitions to an ellmer response
+
+1. I started with `food_extraction_spec()`, which selects modules from the existing registry. I used `extraction_spec_fields(spec)` to inspect the active field names, types, and enum values.
+2. I added `compile_extraction_type(spec)` to assemble the fields into the nested response type. Interview fields apply once, events are a collection within the interview, and foods are a collection within each event. I compiled the default selection and the full selection in R before using the schema in a call.
+3. I added `narrative_system_prompt()` and `build_narrative_prompt()` for the standalone narrative test. The system prompt carries the extraction instructions. The user prompt carries the source narrative and can include interview-date context. I passed the compiled type to `chat$chat_structured()`.
+4. For a single MDSS food answer, I defined `event_food_output_type()` and `event_food_system_prompt()`. The event already exists on the R side, so the model's response can focus on its `foods` array. The full array carries fields such as `food_text`, `explicit_components`, `respondent_relationship`, and `evidence_text`. The per-event schema and prompt each have their own place in `R/extraction/`.
+
+```{r inspect-spec, eval=FALSE}
+# After loading the checkout files that define the spec and compiler:
+spec <- food_extraction_spec()
+extraction_spec_fields(spec)
+schema <- compile_extraction_type(spec)
+```
+
+## 3. Preserve the visit in R and extract one answer at a time
+
+The existing MDSS code under `R/MDSS/` parses bracket-indexed questionnaire cells and prepares compact structured payloads. The existing reconciliation path under `R/reconciliation/` uses source references and validation helpers. I reused the parser for the synthetic demo and changed how I supplied the model with the food answers.
+
+A whole-record prompt sometimes moved foods between visits and supplied an unsupported date. I changed the demo to align the restaurant, date, location, and original food answer using their source indices in R. The demo uses the visit date from `Date000` and leaves `Date001` out. If the source visit date is missing, the export keeps it missing. The model receives one visit's food answer at a time, and R attaches the extracted foods to that visit's metadata.
+
+| Source index | Visit | Original answer | Expected food rows |
+|---|---|---|---|
+| 0 | Restaurant A, Brighton, June 10, 2026 | Burger, onion rings and iced tea | Burger, onion rings, and iced tea, each labeled `consumed` |
+| 1 | Restaurant B, Howell, date missing | I ate a pretzel. My father ate a hot dog. | Pretzel labeled `consumed` and hot dog labeled `other_person_consumed` |
+
+The original answer appears alongside every food row in [the five-row demo](data/mdss_demo_output.csv). Source index is the visit position within the source record. An export spanning multiple records should carry a record ID with the source index so food and visit rows can be linked.
+
+### How I moved the MDSS fields into the CSV
+
+1. I started with wide questionnaire fields, including `Name000`, `Date000`, `Location_Event`, and `Food_Consumed`. Brackets identify the visit positions in the source text. The existing parser has `parse_indexed_values()` and `align_indexed_fields()` for parsing the positions and lining up values by key.
+2. I kept the index on the R side and aligned the source values against that index. For the second demo visit, the restaurant and food answer were present while the date was missing. I kept the missing date on that visit.
+3. I passed each visit's food answer to the model. The first answer produced three foods. The second answer produced two foods with different relationship labels. This was the point where I checked that “father ate a hot dog” remained other-person consumption.
+4. I put each extracted food on its own row, repeated the original answer and visit information on that row, and exported the resulting table. The original CSV headers are `source_index`, `restaurant`, `visit_date`, `location`, `original_answer`, `food`, and `relationship`. I kept the original CSV as an example of the output before adding the review helper.
+
+The table and output are documented in my notes. I am still locating the exact original demo script in the Cursor checkout, so this section records the observed steps and output rather than reconstructing unverified function calls.
+
+# Evaluation and findings
+
+## Development set and prompt comparison
+
+I created a fixed development set of 16 synthetic answers with 26 expected foods. `evaluate_relationships.R` defines the fixtures, the prompt variants, the minimal ellmer type, and the scorer. The reduced relationship labels are `consumed`, `other_person_consumed`, `explicitly_not_consumed`, and `unclear`. The scorer matches food names one to one after normalizing case and whitespace. It then checks the relationship on each matched food. A duplicate prediction cannot earn another match.
+
+The frozen Llama run used `llama3.2:3b`, temperature 0, seed 123, a 512-token output cap, and the `minimal_relationship_v1` schema. I kept the `mdss_rules_v2` prompt as the frozen configuration for comparing models.
+
+| Prompt with Llama 3.2 3B | Mention precision | Mention recall | Correct-pair recall | Exact records | Median seconds |
+|---|---:|---:|---:|---:|---:|
+| `baseline_v1` | 92.3% | 92.3% | 65.4% | 6/16 | 2.78 |
+| `mdss_context_v1` | 88.5% | 88.5% | 61.5% | 5/16 | 3.22 |
+| `mdss_rules_v2` | 92.9% | 100.0% | 73.1% | 8/16 | 3.58 |
+
+With `mdss_rules_v2`, Llama found all 26 reference food names, returned 28 food predictions, and assigned the correct relationship to 19 matched foods. Its remaining errors included classifying foods another person ate as respondent consumption, missing the meaning of explicit denials, treating unclear consumption as confirmed, and adding extra items. The [frozen experiment record](experiments/MDSS_rules_v2_experiment_record.md) lists each error.
+
+### How I ran and scored the comparison
+
+In `evaluate_relationships.R`, `gi_eval_fixtures()` returns the case IDs, input answers, and expected food and relationship rows. `gi_eval_prompts()` holds the three versions of the system prompt. `gi_eval_schema()` requires the food wording and one of the four relationship labels. I kept those two output fields fixed for the comparison.
+
+For each model, prompt, and fixture, `run_gi_evaluation()` opens a fresh local ellmer chat, sends the input answer, and checks the response with `gi_prediction_table()`. That function converts the foods to a table and checks the expected fields and labels. The runner records the model, prompt ID, fixture ID, input, status, and elapsed seconds. It saves `records.rds` after each request and writes the score CSVs at the end.
+
+`gi_score()` uses the normalized food name to pair a prediction with one reference row. After matching, it compares the relationship. The detail table can show `missed_food`, `wrong_relationship`, or an extra prediction alongside correct pairs. `gi_rescore()` aggregates the saved responses, so I can rerun scoring without calling Ollama again. The offline self-test checks the scoring behavior, including duplicate predictions and empty targets.
+
+```{r development-runs, eval=FALSE}
+source("experiments/evaluate_relationships.R")
+gi_scorer_self_test()
+
+evaluation_v2 <- run_gi_evaluation(
+  models = "llama3.2:3b",
+  prompt_ids = c("baseline_v1", "mdss_context_v1", "mdss_rules_v2")
+)
+phi_evaluation <- run_gi_evaluation(
+  models = "phi4-mini:3.8b",
+  prompt_ids = "mdss_rules_v2"
+)
+evaluation_v2$scores$summary
+phi_evaluation$scores$summary
+```
+
+## Compare local models and extend the fixtures
+
+I ran `phi4-mini:3.8b` on the same 16 development cases with the same prompt and minimal schema. I then ran a 32-case synthetic follow-up with 47 draft reference food rows. It covered lists, compound dishes, attached ingredients, attribution, negation, uncertainty, conflicting statements, purchase with unknown consumption, and answers without a specific food. Some follow-up fixtures have zero reference foods. The follow-up labels were drafted with AI assistance and had yet to be independently adjudicated.
+
+| Run | Correct food–relationship pairs | Exact records | Median seconds per record |
+|---|---:|---:|---:|
+| Llama 3.2 3B, 16 development cases | 19/26 (73.1%) | 8/16 (50.0%) | 3.58 |
+| Phi-4-mini, same 16 cases | 23/26 (88.5%) | 12/16 (75.0%) | 4.45 |
+| Phi-4-mini, 32 follow-up cases | 40/47 (85.1%) | 23/32 (71.9%) | 3.87 |
+
+Correct-pair recall uses all reference food rows as its denominator. Exact-record accuracy requires every expected pair and zero extra predictions for that answer. The first two rows support a direct comparison on the same cases. The third row measures a different set of synthetic answers. Runtime is the median observed request time for each run.
+
+On the 32 follow-up cases, Phi matched 42 of 47 reference food names under the exact matching rule and assigned 40 of those 42 the correct relationship. All requests completed. The scorer reported 12 mismatch rows across nine answers. Six rows came from three dish-name disagreements, because one difference in wording can produce both a missed reference and an extra prediction. For example, the reference said “Bagel” and the model returned “Bagel with cream cheese.” Other errors included treating an ingredient as a separate food, returning an unknown menu item as a food, missing explicitly denied foods, and attributing a food to the wrong person.
+
+## Reproduce and inspect the synthetic follow-up
+
+From the archive root in R, source the runner and run the offline fixture/scorer check. The model call is optional and requires installed `ellmer` and `jsonlite`, running local Ollama, and the installed Phi model. Review the label CSV before confirming the labels in the runner. Saved runs in `experiments/results/` retain inputs, predictions, run metadata, per-record scores, error detail, and an RDS snapshot.
+
+```{r follow-up-commands, eval=FALSE}
+source("experiments/phi_followup/run_phi_followup.R")
+check_phi_followup()
+
+# After reviewing the reference labels and starting local Ollama:
+phi_followup <- run_phi_followup(labels_reviewed = TRUE)
+phi_followup$scores$summary
+subset(phi_followup$scores$details, outcome != "correct")
+```
+
+### How the follow-up runner differed from the first experiment
+
+I moved the cases and expected labels into separate CSVs. `fixtures.csv` has one input per case ID. `reference_labels.csv` has one row per expected food for that ID. `phi_followup_fixtures()` builds a reference table for every case by matching IDs. It checks that IDs are unique, the relationships use the allowed values, and each reference food occurs in the original answer. A case with no expected foods produces an empty target table. `check_phi_followup()` checks these fixtures and scores each reference against itself before a model run.
+
+The runner sources `evaluation_core.R` from its own folder, so it uses the saved prompt and scorer snapshot. It makes 32 sequential calls, sending only the input text from each fixture. It records the response, token information when available, elapsed seconds, and any error. When the response metadata identifies a token-limit stop, the runner records an error. It also attempts to record the local Ollama version and installed model metadata, then copies the input and reference CSVs into the results directory. I can inspect a completed run later with `readRDS()` on `phi_followup_snapshot.rds`.
+
+# PI feedback and December review export
+
+My PI asked me to look into flagging results for manual review and standardizing the food columns. I added an R post-processing helper and tried it against the existing demo. The grouping rule is still a draft.
+
+| Column | Meaning |
+|---|---|
+| `food_text` | Extracted food wording, kept as returned by extraction |
+| `food_standardized` | Grouping value for analysis, using the draft aliases or lowercase, whitespace-normalized wording |
+| `explicit_components` | Ingredient or topping information when supplied by the extraction |
+| `respondent_relationship` | Relationship label returned by extraction |
+| `review_required` | Boolean indicating that a row meets a review rule |
+| `review_reason` | Reason a row was flagged |
+
+The four draft mappings group “bagel with cream cheese” under “bagel,” “burrito with black beans, corn and salsa” under “burrito,” “taco with cabbage” under “taco,” and “salad with cucumber and feta” under “salad.” The full extracted phrase stays in `food_text`. Independently listed foods get their own rows. A conventional name like “macaroni and cheese” stays together. The legacy demo has no component field, so those component cells are blank. [Follow-up review examples](data/followup_review_examples.csv) show manually annotated expected rows, including example components.
+
+## How I implemented the food export
+
+1. The helper chooses `food_text` and `respondent_relationship` if they exist. It falls back to `food` and `relationship` for the original demo. It converts the selected values to character columns and leaves the input columns in the output table.
+2. It builds `food_standardized` by collapsing whitespace, trimming the edges, and lowercasing. It looks up that result in the four-entry alias table, substituting a base name only for an exact match. For example, the lookup changes “Bagel with cream cheese” to “bagel” in `food_standardized` while preserving the original value in `food_text`.
+3. It keeps `explicit_components` if the input has that column. For the old demo, it adds a missing character value for each row. The attached follow-up examples show what the ingredient field could contain when it is available.
+4. It adds a logical review column and a character reason column. The food rule checks whether the relationship is exactly `unclear`. The visit rule validates the supplied extraction status and checks whether it equals `extraction_failed`. The visit helper uses the status passed to it, so the extraction script still needs to record that status when it runs.
+
+## Two review rules
+
+- **Food row.** `mdss_review_food_rows()` marks `unclear` relationships with `review_required = TRUE` and `review_reason = "unclear_relationship"`. It accepts either the legacy demo columns `food` and `relationship` or the newer columns `food_text` and `respondent_relationship`.
+- **Visit row.** `mdss_review_visit_rows()` marks `extraction_failed` with `review_required = TRUE` and `review_reason = "extraction_failed"`. The visit retains the original answer. A successful call with zero foods has status `no_foods`. A successful call with foods has status `success`. The [visit review examples](data/visit_review_examples.csv) show all three statuses.
+
+These rules detect reported uncertainty and recorded execution failure. A confidently incorrect model label can still pass through without a flag. The review helpers use the existing extraction result or status and can run without Ollama.
+
+## Checks I ran in Cursor
+
+1. I sourced `R/extraction/mdss_review_export.R` from the `lchd_gi_text` checkout.
+2. I loaded the original synthetic demo CSV using `file.choose()` after discovering that the input was outside the working directory. I ran the helper and wrote `mdss_demo_output_review.csv` to the checkout root.
+3. I passed a synthetic bagel row with `relationship = "unclear"`. The console returned `TRUE` and `unclear_relationship`.
+4. I passed a simulated failed visit with the original answer “I ate soup.” The console returned `TRUE` and `extraction_failed` and kept the original answer.
+
+Run the following from the extracted archive root to repeat the checks without accessing the full checkout or calling a model. It reads the original demo and keeps the results in memory.
+
+```{r offline-review-check, eval=FALSE}
+source("R/extraction/mdss_review_export.R")
+demo <- read.csv("data/mdss_demo_output.csv", colClasses = "character")
+food_export <- mdss_review_food_rows(demo)
+
+unclear <- mdss_review_food_rows(
+  data.frame(food = "bagel", relationship = "unclear")
+)
+failed_visit <- mdss_review_visit_rows(
+  data.frame(original_answer = "I ate soup.", extraction_status = "extraction_failed")
+)
+
+stopifnot(
+  nrow(food_export) == 5L,
+  all(!food_export$review_required),
+  unclear$review_required,
+  identical(unclear$review_reason, "unclear_relationship"),
+  failed_visit$review_required,
+  identical(failed_visit$review_reason, "extraction_failed")
+)
+```
+
+# What I will continue working on
+
+## Finish connecting the flags in Cursor
+
+My next step is to find the code that created `mdss_demo_output.csv`. I will search for that filename in Cursor and check the table passed to `write.csv()`. If the original demo was run interactively in the console, I will put those extraction and export steps into a script I can rerun from the checkout root. The food helper goes after the model output is flattened to food rows and before I write the food CSV.
+
+I will add the visit status earlier, at the point where the model call and output validation finish. A successful call with foods gets `success`, a successful call with zero foods gets `no_foods`, and a failed call or validation gets `extraction_failed`. I will keep the record ID, source index, and original answer with the status so I can find the right visit without relying on the food table. I want one record for each visit in that output, even when a model call fails. I will keep the existing synthetic demo as a reference when I run the integrated version.
+
+Here is what I plan to check after wiring it in.
+
+| Synthetic test | What I will look for |
+|---|---|
+| A clear answer listing multiple foods | Each food stays with the same visit. The food review flags stay off. |
+| A visit with an unknown date | The date remains missing and the extracted foods still link to the correct visit. |
+| An answer with one clear food and one unclear food | The unclear food is flagged and the clear food remains available for analysis. |
+| A successful extraction with no named food | The visit stays in the visit table with status `no_foods` and zero food rows. |
+| A simulated model or validation error | The visit is flagged with `extraction_failed`. The original answer remains visible and other visits can still be processed. |
+| Bracket indices that differ across fields | Check which pieces of source information remain linked and which fields should be left missing for inspection. |
+
+## Review the grouping rule and revisit the benchmark
+
+I will walk through a few examples with my PI before expanding the mapping table. I want to decide when to keep the full dish description as the grouping value, when to use a base dish plus components, and how to handle a food description that could reasonably be parsed either way. I can use the four mappings and the expected follow-up CSV to make those decisions concrete.
+
+Once we agree on a rule, I will save a versioned copy of the labels or mapping and rescore the same saved predictions. I will keep the original scores so I can tell how many differences came from the food matching rule. I will also look separately at cases where the model chose the wrong person, missed a denial, or returned a food that was never named. Those cases need investigation even if the standardized matches improve.
+
+## Check performance and move toward a local pilot
+
+After the integrated synthetic run works, I want to check what the review queue would actually look like. I will count the visits and food rows that get flagged by reason and read a small sample of clear and flagged outputs against their source answers. That will help me see whether the flags capture the situations I care about and whether any common mistakes are slipping through. I will use an approved MDSS sample in the local environment for that phase.
+
+I also want to run the workflow on a representative 8 GB computer. I will record the model and runtime configuration, track the first request separately from later requests, and check approximate peak memory for R and Ollama during the run. The benchmark timings above give me a starting point for comparison. The current scorer is in R. I will revisit Vitals and R package structure once the extraction and review workflow is stable enough to evaluate consistently.
+
+# Project notes and experiment records
+
+- [November 19 progress report](docs/GI_Surveillance_Progress.docx).
+- [File-by-file implementation notes](docs/GI_Surveillance_File_Documentation.md).
+- [Written food-event extraction specification](docs/food_event_extraction_spec.md).
+- [Frozen prompt comparison and errors](experiments/MDSS_rules_v2_experiment_record.md).
+- [Phi follow-up README and reproduction details](experiments/phi_followup/README.md).
+- [Review export integration notes](docs/review_export_notes.md).

@@ -1,0 +1,4 @@
+id,original_answer,extraction_status,review_required,review_reason
+followup_07,Bagel with cream cheese; orange juice,success,FALSE,
+followup_26,Menu item unknown.,no_foods,FALSE,
+simulated_failure,I ate soup.,extraction_failed,TRUE,extraction_failed

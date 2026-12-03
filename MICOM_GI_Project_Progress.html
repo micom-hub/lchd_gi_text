@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Alvaro Hurtado | MI-Support" />
+  <meta name="dcterms.date" content="2026-12-03" />
+  <title>MICOM GI Project Progress and Handoff</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">MICOM GI Project Progress and Handoff</h1>
+<p class="author">Alvaro Hurtado | MI-Support</p>
+<p class="date">December 3, 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#project-goal-and-current-status"
+id="toc-project-goal-and-current-status"><span
+class="toc-section-number">1</span> Project goal and current status</a>
+<ul>
+<li><a href="#what-is-in-this-folder"
+id="toc-what-is-in-this-folder"><span
+class="toc-section-number">1.1</span> What is in this folder</a></li>
+</ul></li>
+<li><a href="#how-the-workflow-changed"
+id="toc-how-the-workflow-changed"><span
+class="toc-section-number">2</span> How the workflow changed</a>
+<ul>
+<li><a href="#local-ollama-and-a-first-structured-r-call"
+id="toc-local-ollama-and-a-first-structured-r-call"><span
+class="toc-section-number">2.1</span> 1. Local Ollama and a first
+structured R call</a></li>
+<li><a href="#modular-schema-and-prompt-experiments"
+id="toc-modular-schema-and-prompt-experiments"><span
+class="toc-section-number">2.2</span> 2. Modular schema and prompt
+experiments</a></li>
+<li><a href="#preserve-the-visit-in-r-and-extract-one-answer-at-a-time"
+id="toc-preserve-the-visit-in-r-and-extract-one-answer-at-a-time"><span
+class="toc-section-number">2.3</span> 3. Preserve the visit in R and
+extract one answer at a time</a></li>
+</ul></li>
+<li><a href="#evaluation-and-findings"
+id="toc-evaluation-and-findings"><span
+class="toc-section-number">3</span> Evaluation and findings</a>
+<ul>
+<li><a href="#development-set-and-prompt-comparison"
+id="toc-development-set-and-prompt-comparison"><span
+class="toc-section-number">3.1</span> Development set and prompt
+comparison</a></li>
+<li><a href="#compare-local-models-and-extend-the-fixtures"
+id="toc-compare-local-models-and-extend-the-fixtures"><span
+class="toc-section-number">3.2</span> Compare local models and extend
+the fixtures</a></li>
+<li><a href="#reproduce-and-inspect-the-synthetic-follow-up"
+id="toc-reproduce-and-inspect-the-synthetic-follow-up"><span
+class="toc-section-number">3.3</span> Reproduce and inspect the
+synthetic follow-up</a></li>
+</ul></li>
+<li><a href="#pi-feedback-and-december-review-export"
+id="toc-pi-feedback-and-december-review-export"><span
+class="toc-section-number">4</span> PI feedback and December review
+export</a>
+<ul>
+<li><a href="#two-review-rules" id="toc-two-review-rules"><span
+class="toc-section-number">4.1</span> Two review rules</a></li>
+<li><a href="#checks-i-ran-in-cursor"
+id="toc-checks-i-ran-in-cursor"><span
+class="toc-section-number">4.2</span> Checks I ran in Cursor</a></li>
+</ul></li>
+<li><a href="#where-to-continue-in-cursor"
+id="toc-where-to-continue-in-cursor"><span
+class="toc-section-number">5</span> Where to continue in Cursor</a></li>
+<li><a href="#references-within-the-archive"
+id="toc-references-within-the-archive"><span
+class="toc-section-number">6</span> References within the
+archive</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="project-goal-and-current-status"><span
+class="header-section-number">1</span> Project goal and current
+status</h1>
+<p>I am building a local R workflow that turns free-text food exposure
+answers from the Michigan Disease Surveillance System (MDSS) into rows
+that a local health department can inspect and analyze. The workflow
+needs to keep the original answer and the visit it came from, identify
+the foods mentioned, and distinguish foods the respondent ate from foods
+someone else ate, explicit denials, and unclear answers.</p>
+<p>The synthetic demo now preserves the visit information, produces a
+food-level CSV, and adds standardized food names and manual review
+fields. I ran the food export helper and both review flag checks in my
+local R console. The next code change is to call the review helpers
+inside the existing extraction workflow so a fresh run writes the review
+outputs automatically.</p>
+<h2 data-number="1.1" id="what-is-in-this-folder"><span
+class="header-section-number">1.1</span> What is in this folder</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="R/extraction/mdss_review_export.R">R/extraction/mdss_review_export.R</a></td>
+<td>Food standardization and food- and visit-level review functions</td>
+</tr>
+<tr class="even">
+<td><a
+href="experiments/evaluate_relationships.R">experiments/evaluate_relationships.R</a></td>
+<td>Development fixtures, prompt variants, structured output, scorer,
+and run archiving</td>
+</tr>
+<tr class="odd">
+<td><a
+href="experiments/phi_followup/">experiments/phi_followup/</a></td>
+<td>Frozen scorer snapshot, follow-up runner, 32 fictional answers, 47
+reference rows, and run instructions</td>
+</tr>
+<tr class="even">
+<td><a
+href="experiments/MDSS_rules_v2_experiment_record.md">experiments/MDSS_rules_v2_experiment_record.md</a></td>
+<td>Frozen Llama prompt comparison with scores and error table</td>
+</tr>
+<tr class="odd">
+<td><a href="data/">data/</a></td>
+<td>Original synthetic demo CSV, updated demo CSV, expected food
+examples, and example visit-status rows</td>
+</tr>
+<tr class="even">
+<td><a href="docs/">docs/</a></td>
+<td>November 19 progress report, file-by-file documentation, written
+food-event specification, and review export notes</td>
+</tr>
+</tbody>
+</table>
+<p>This folder is a handoff archive of the retrievable artifacts. The
+full Windows Cursor checkout, the exact standalone script that produced
+the first demo, and raw local benchmark result directories were
+unavailable for this archive. The sections below identify checkout files
+from prior project records and describe their role. The example data
+included here are fictional.</p>
+<h1 data-number="2" id="how-the-workflow-changed"><span
+class="header-section-number">2</span> How the workflow changed</h1>
+<h2 data-number="2.1"
+id="local-ollama-and-a-first-structured-r-call"><span
+class="header-section-number">2.1</span> 1. Local Ollama and a first
+structured R call</h2>
+<p>The project already had an Ollama layer with configuration, a
+loopback HTTP API client, service control, model listing, installation
+checks, and system diagnostics under <code>R/ollama/</code>.
+<code>R/setup_dependencies.R</code> handles project dependencies,
+including <code>ellmer</code> and <code>vitals</code>.
+<code>R/load_project.R</code> sources runtime files in order.
+<code>SampleUser.R</code> provided a starting point for getting local
+Ollama running.</p>
+<p>I confirmed that R could call a local Ollama model through
+<code>create_reconciliation_chat()</code> and
+<code>chat$chat_structured()</code>. An early test used
+<code>llama3.2:1b</code> on “For lunch I ate chicken and rice. I did not
+eat salad.” The call returned structured event and food data. Inspecting
+raw model responses showed that some omissions and attribution errors
+originated in the model output. I also observed evidence wording that
+the model returned even though it did not appear in the answer.
+Structured JSON established that the output schema worked, while the
+extraction still needed evaluation against the actual text.</p>
+<p>Two setup issues came up on Windows. I initially entered R functions
+in PowerShell and moved those calls into the R console. The legacy
+specification contained a <code>here::i_am()</code> path that did not
+match its checkout location, which prevented sourcing. I resolved the
+path issue, added the needed files to the loader sequence, and restored
+the missing <code>narrative_system_prompt()</code> before rerunning the
+chat.</p>
+<h2 data-number="2.2" id="modular-schema-and-prompt-experiments"><span
+class="header-section-number">2.2</span> 2. Modular schema and prompt
+experiments</h2>
+<p>The legacy registry in
+<code>R/extraction_specifications_legacy/extraction_spec.R</code>
+defines fields by interview, event, and food scope. The interview level
+covers onset and review information. The event level covers timing,
+meal, source, and event review information. The food level covers
+wording, explicit components, respondent relationship, uncertainty,
+evidence, and review fields. A lighter specification can request fewer
+components when testing small local models.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File in the checkout</th>
+<th>Contribution and status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>R/load_project.R</code></td>
+<td>Updated the source sequence for interactive use. Source the
+specification before the compiler and other code that relies on it.</td>
+</tr>
+<tr class="even">
+<td><code>R/extraction_specifications_legacy/extraction_spec.R</code></td>
+<td>Existing machine-readable registry. Resolved the stale path that
+blocked loading.</td>
+</tr>
+<tr class="odd">
+<td><code>R/extraction/extraction_schema.R</code></td>
+<td>Added the compiler for nested JSON Schema and ellmer structured
+types. Both default and full specifications compiled locally.</td>
+</tr>
+<tr class="even">
+<td><code>R/extraction/extraction_prompt.R</code></td>
+<td>Added system and user prompt builders for standalone narratives.
+Interview date is context for interpretation.</td>
+</tr>
+<tr class="odd">
+<td><code>R/extraction/event_food_schema.R</code></td>
+<td>Added a full schema for one MDSS food answer. It describes food
+wording, components, relationship, source uncertainty, and
+evidence.</td>
+</tr>
+<tr class="even">
+<td><code>R/extraction/event_food_prompt.R</code></td>
+<td>Added the corresponding per-event instructions and examples.</td>
+</tr>
+<tr class="odd">
+<td><code>experiments/baseline_relationships.R</code></td>
+<td>Ran an early smoke test. In the reported run, three illustrative
+inputs yielded nine correct food and relationship pairs.</td>
+</tr>
+</tbody>
+</table>
+<p>The full per-event schema and the standalone narrative prototype are
+distinct from the benchmark. The benchmark requests only
+<code>food_text</code> and <code>respondent_relationship</code>.
+Evidence support, component extraction, source uncertainty, and date
+correctness require separate checks.</p>
+<h2 data-number="2.3"
+id="preserve-the-visit-in-r-and-extract-one-answer-at-a-time"><span
+class="header-section-number">2.3</span> 3. Preserve the visit in R and
+extract one answer at a time</h2>
+<p>The existing MDSS code under <code>R/MDSS/</code> parses
+bracket-indexed questionnaire cells and prepares compact structured
+payloads. The existing reconciliation path under
+<code>R/reconciliation/</code> uses source references and validation
+helpers. I reused the parser for the synthetic demo and changed how I
+supplied the model with the food answers.</p>
+<p>A whole-record prompt sometimes moved foods between visits and
+supplied an unsupported date. I changed the demo to align the
+restaurant, date, location, and original food answer using their source
+indices in R. The demo uses the visit date from <code>Date000</code> and
+leaves <code>Date001</code> out. If the source visit date is missing,
+the export keeps it missing. The model receives one visit’s food answer
+at a time, and R attaches the extracted foods to that visit’s
+metadata.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source index</th>
+<th>Visit</th>
+<th>Original answer</th>
+<th>Expected food rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Restaurant A, Brighton, June 10, 2026</td>
+<td>Burger, onion rings and iced tea</td>
+<td>Burger, onion rings, and iced tea, each labeled
+<code>consumed</code></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Restaurant B, Howell, date missing</td>
+<td>I ate a pretzel. My father ate a hot dog.</td>
+<td>Pretzel labeled <code>consumed</code> and hot dog labeled
+<code>other_person_consumed</code></td>
+</tr>
+</tbody>
+</table>
+<p>The original answer appears alongside every food row in <a
+href="data/mdss_demo_output.csv">the five-row demo</a>. Source index is
+the visit position within the source record. An export spanning multiple
+records should carry a record ID with the source index so food and visit
+rows can be linked.</p>
+<h1 data-number="3" id="evaluation-and-findings"><span
+class="header-section-number">3</span> Evaluation and findings</h1>
+<h2 data-number="3.1" id="development-set-and-prompt-comparison"><span
+class="header-section-number">3.1</span> Development set and prompt
+comparison</h2>
+<p>I created a fixed development set of 16 synthetic answers with 26
+expected foods. <code>evaluate_relationships.R</code> defines the
+fixtures, the prompt variants, the minimal ellmer type, and the scorer.
+The reduced relationship labels are <code>consumed</code>,
+<code>other_person_consumed</code>,
+<code>explicitly_not_consumed</code>, and <code>unclear</code>. The
+scorer matches food names one to one after normalizing case and
+whitespace. It then checks the relationship on each matched food. A
+duplicate prediction cannot earn another match.</p>
+<p>The frozen Llama run used <code>llama3.2:3b</code>, temperature 0,
+seed 123, a 512-token output cap, and the
+<code>minimal_relationship_v1</code> schema. I kept the
+<code>mdss_rules_v2</code> prompt as the frozen configuration for
+comparing models.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Prompt with Llama 3.2 3B</th>
+<th style="text-align: right;">Mention precision</th>
+<th style="text-align: right;">Mention recall</th>
+<th style="text-align: right;">Correct-pair recall</th>
+<th style="text-align: right;">Exact records</th>
+<th style="text-align: right;">Median seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>baseline_v1</code></td>
+<td style="text-align: right;">92.3%</td>
+<td style="text-align: right;">92.3%</td>
+<td style="text-align: right;">65.4%</td>
+<td style="text-align: right;">6/16</td>
+<td style="text-align: right;">2.78</td>
+</tr>
+<tr class="even">
+<td><code>mdss_context_v1</code></td>
+<td style="text-align: right;">88.5%</td>
+<td style="text-align: right;">88.5%</td>
+<td style="text-align: right;">61.5%</td>
+<td style="text-align: right;">5/16</td>
+<td style="text-align: right;">3.22</td>
+</tr>
+<tr class="odd">
+<td><code>mdss_rules_v2</code></td>
+<td style="text-align: right;">92.9%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">73.1%</td>
+<td style="text-align: right;">8/16</td>
+<td style="text-align: right;">3.58</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>mdss_rules_v2</code>, Llama found all 26 reference food
+names, returned 28 food predictions, and assigned the correct
+relationship to 19 matched foods. Its remaining errors included
+classifying foods another person ate as respondent consumption, missing
+the meaning of explicit denials, treating unclear consumption as
+confirmed, and adding extra items. The <a
+href="experiments/MDSS_rules_v2_experiment_record.md">frozen experiment
+record</a> lists each error.</p>
+<h2 data-number="3.2"
+id="compare-local-models-and-extend-the-fixtures"><span
+class="header-section-number">3.2</span> Compare local models and extend
+the fixtures</h2>
+<p>I ran <code>phi4-mini:3.8b</code> on the same 16 development cases
+with the same prompt and minimal schema. I then ran a 32-case synthetic
+follow-up with 47 draft reference food rows. It covered lists, compound
+dishes, attached ingredients, attribution, negation, uncertainty,
+conflicting statements, purchase with unknown consumption, and answers
+without a specific food. Some follow-up fixtures have zero reference
+foods. The follow-up labels were drafted with AI assistance and had yet
+to be independently adjudicated.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Run</th>
+<th style="text-align: right;">Correct food–relationship pairs</th>
+<th style="text-align: right;">Exact records</th>
+<th style="text-align: right;">Median seconds per record</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Llama 3.2 3B, 16 development cases</td>
+<td style="text-align: right;">19/26 (73.1%)</td>
+<td style="text-align: right;">8/16 (50.0%)</td>
+<td style="text-align: right;">3.58</td>
+</tr>
+<tr class="even">
+<td>Phi-4-mini, same 16 cases</td>
+<td style="text-align: right;">23/26 (88.5%)</td>
+<td style="text-align: right;">12/16 (75.0%)</td>
+<td style="text-align: right;">4.45</td>
+</tr>
+<tr class="odd">
+<td>Phi-4-mini, 32 follow-up cases</td>
+<td style="text-align: right;">40/47 (85.1%)</td>
+<td style="text-align: right;">23/32 (71.9%)</td>
+<td style="text-align: right;">3.87</td>
+</tr>
+</tbody>
+</table>
+<p>Correct-pair recall uses all reference food rows as its denominator.
+Exact-record accuracy requires every expected pair and zero extra
+predictions for that answer. The first two rows support a direct
+comparison on the same cases. The third row measures a different set of
+synthetic answers. Runtime is the median observed request time for each
+run.</p>
+<p>On the 32 follow-up cases, Phi matched 42 of 47 reference food names
+under the exact matching rule and assigned 40 of those 42 the correct
+relationship. All requests completed. The scorer reported 12 mismatch
+rows across nine answers. Six rows came from three dish-name
+disagreements, because one difference in wording can produce both a
+missed reference and an extra prediction. For example, the reference
+said “Bagel” and the model returned “Bagel with cream cheese.” Other
+errors included treating an ingredient as a separate food, returning an
+unknown menu item as a food, missing explicitly denied foods, and
+attributing a food to the wrong person.</p>
+<h2 data-number="3.3"
+id="reproduce-and-inspect-the-synthetic-follow-up"><span
+class="header-section-number">3.3</span> Reproduce and inspect the
+synthetic follow-up</h2>
+<p>From the archive root in R, source the runner and run the offline
+fixture/scorer check. The model call is optional and requires installed
+<code>ellmer</code> and <code>jsonlite</code>, running local Ollama, and
+the installed Phi model. Review the label CSV before confirming the
+labels in the runner. Saved runs in <code>experiments/results/</code>
+retain inputs, predictions, run metadata, per-record scores, error
+detail, and an RDS snapshot.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;experiments/phi_followup/run_phi_followup.R&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">check_phi_followup</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># After reviewing the reference labels and starting local Ollama:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>phi_followup <span class="ot">&lt;-</span> <span class="fu">run_phi_followup</span>(<span class="at">labels_reviewed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>phi_followup<span class="sc">$</span>scores<span class="sc">$</span>summary</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(phi_followup<span class="sc">$</span>scores<span class="sc">$</span>details, outcome <span class="sc">!=</span> <span class="st">&quot;correct&quot;</span>)</span></code></pre></div>
+<h1 data-number="4" id="pi-feedback-and-december-review-export"><span
+class="header-section-number">4</span> PI feedback and December review
+export</h1>
+<p>My PI asked me to look into flagging results for manual review and
+standardizing the food columns. I added an R post-processing helper and
+tried it against the existing demo. The grouping rule is still a
+draft.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>food_text</code></td>
+<td>Extracted food wording, kept as returned by extraction</td>
+</tr>
+<tr class="even">
+<td><code>food_standardized</code></td>
+<td>Grouping value for analysis, using the draft aliases or lowercase,
+whitespace-normalized wording</td>
+</tr>
+<tr class="odd">
+<td><code>explicit_components</code></td>
+<td>Ingredient or topping information when supplied by the
+extraction</td>
+</tr>
+<tr class="even">
+<td><code>respondent_relationship</code></td>
+<td>Relationship label returned by extraction</td>
+</tr>
+<tr class="odd">
+<td><code>review_required</code></td>
+<td>Boolean indicating that a row meets a review rule</td>
+</tr>
+<tr class="even">
+<td><code>review_reason</code></td>
+<td>Reason a row was flagged</td>
+</tr>
+</tbody>
+</table>
+<p>The four draft mappings group “bagel with cream cheese” under
+“bagel,” “burrito with black beans, corn and salsa” under “burrito,”
+“taco with cabbage” under “taco,” and “salad with cucumber and feta”
+under “salad.” The full extracted phrase stays in
+<code>food_text</code>. Independently listed foods get their own rows. A
+conventional name like “macaroni and cheese” stays together. The legacy
+demo has no component field, so those component cells are blank. <a
+href="data/followup_review_examples.csv">Follow-up review examples</a>
+show manually annotated expected rows, including example components.</p>
+<h2 data-number="4.1" id="two-review-rules"><span
+class="header-section-number">4.1</span> Two review rules</h2>
+<ul>
+<li><strong>Food row.</strong> <code>mdss_review_food_rows()</code>
+marks <code>unclear</code> relationships with
+<code>review_required = TRUE</code> and
+<code>review_reason = "unclear_relationship"</code>. It accepts either
+the legacy demo columns <code>food</code> and <code>relationship</code>
+or the newer columns <code>food_text</code> and
+<code>respondent_relationship</code>.</li>
+<li><strong>Visit row.</strong> <code>mdss_review_visit_rows()</code>
+marks <code>extraction_failed</code> with
+<code>review_required = TRUE</code> and
+<code>review_reason = "extraction_failed"</code>. The visit retains the
+original answer. A successful call with zero foods has status
+<code>no_foods</code>. A successful call with foods has status
+<code>success</code>. The <a href="data/visit_review_examples.csv">visit
+review examples</a> show all three statuses.</li>
+</ul>
+<p>These rules detect reported uncertainty and recorded execution
+failure. A confidently incorrect model label can still pass through
+without a flag. The review helpers use the existing extraction result or
+status and can run without Ollama.</p>
+<h2 data-number="4.2" id="checks-i-ran-in-cursor"><span
+class="header-section-number">4.2</span> Checks I ran in Cursor</h2>
+<ol type="1">
+<li>I sourced <code>R/extraction/mdss_review_export.R</code> from the
+<code>lchd_gi_text</code> checkout.</li>
+<li>I loaded the original synthetic demo CSV using
+<code>file.choose()</code> after discovering that the input was outside
+the working directory. I ran the helper and wrote
+<code>mdss_demo_output_review.csv</code> to the checkout root.</li>
+<li>I passed a synthetic bagel row with
+<code>relationship = "unclear"</code>. The console returned
+<code>TRUE</code> and <code>unclear_relationship</code>.</li>
+<li>I passed a simulated failed visit with the original answer “I ate
+soup.” The console returned <code>TRUE</code> and
+<code>extraction_failed</code> and kept the original answer.</li>
+</ol>
+<p>Run the following from the extracted archive root to repeat the
+checks without accessing the full checkout or calling a model. It reads
+the original demo and keeps the results in memory.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;R/extraction/mdss_review_export.R&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/mdss_demo_output.csv&quot;</span>, <span class="at">colClasses =</span> <span class="st">&quot;character&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>food_export <span class="ot">&lt;-</span> <span class="fu">mdss_review_food_rows</span>(demo)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>unclear <span class="ot">&lt;-</span> <span class="fu">mdss_review_food_rows</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">food =</span> <span class="st">&quot;bagel&quot;</span>, <span class="at">relationship =</span> <span class="st">&quot;unclear&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>failed_visit <span class="ot">&lt;-</span> <span class="fu">mdss_review_visit_rows</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">original_answer =</span> <span class="st">&quot;I ate soup.&quot;</span>, <span class="at">extraction_status =</span> <span class="st">&quot;extraction_failed&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>(food_export) <span class="sc">==</span> <span class="dv">5</span><span class="dt">L</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(<span class="sc">!</span>food_export<span class="sc">$</span>review_required),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  unclear<span class="sc">$</span>review_required,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(unclear<span class="sc">$</span>review_reason, <span class="st">&quot;unclear_relationship&quot;</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  failed_visit<span class="sc">$</span>review_required,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(failed_visit<span class="sc">$</span>review_reason, <span class="st">&quot;extraction_failed&quot;</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 data-number="5" id="where-to-continue-in-cursor"><span
+class="header-section-number">5</span> Where to continue in Cursor</h1>
+<ol type="1">
+<li><strong>Locate the demo entry point.</strong> Search for
+<code>mdss_demo_output.csv</code> across the <code>lchd_gi_text</code>
+checkout. If the export was built interactively, save the existing
+console workflow as an R script before wiring in the helpers.</li>
+<li><strong>Capture the extraction status per visit.</strong> At the
+model call, retain the original answer and record ID/source index along
+with <code>success</code>, <code>no_foods</code>, or
+<code>extraction_failed</code>. Apply
+<code>mdss_review_visit_rows()</code> before flattening to food rows,
+while failed visits are still present.</li>
+<li><strong>Write the food export.</strong> Apply
+<code>mdss_review_food_rows()</code> to the table already passed to
+<code>write.csv()</code>. Write a visit-level CSV alongside the
+food-level CSV so the original answer remains visible for failed calls.
+Verify both outputs on synthetic inputs.</li>
+<li><strong>Agree on dish grouping.</strong> Confirm with my PI whether
+preparations with named toppings should share a standardized value with
+the parent dish. Preserve the original benchmark and version any label
+or scorer changes. Rescore saved predictions to quantify the effect of
+the rule before changing the prompt.</li>
+<li><strong>Evaluate the full workflow.</strong> Check missing dates,
+unmatched bracket indices, empty answers, unsupported evidence, and
+extraction errors on synthetic examples. Then assess an approved MDSS
+sample in the local environment and measure runtime and memory on
+representative 8 GB hardware. The current measurements establish
+synthetic development performance. Vitals integration and R package
+packaging remain future work.</li>
+</ol>
+<h1 data-number="6" id="references-within-the-archive"><span
+class="header-section-number">6</span> References within the
+archive</h1>
+<ul>
+<li><a href="docs/GI_Surveillance_Progress.docx">November 19 progress
+report</a>.</li>
+<li><a href="docs/GI_Surveillance_File_Documentation.md">File-by-file
+implementation notes</a>.</li>
+<li><a href="docs/food_event_extraction_spec.md">Written food-event
+extraction specification</a>.</li>
+<li><a href="experiments/MDSS_rules_v2_experiment_record.md">Frozen
+prompt comparison and errors</a>.</li>
+<li><a href="experiments/phi_followup/README.md">Phi follow-up README
+and reproduction details</a>.</li>
+<li><a href="docs/review_export_notes.md">Review export integration
+notes</a>.</li>
+</ul>
+</body>
+</html>

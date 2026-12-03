@@ -1,0 +1,6 @@
+"source_index","restaurant","visit_date","location","original_answer","food","relationship","food_text","respondent_relationship","food_standardized","explicit_components","review_required","review_reason"
+"0","Restaurant A","2026-06-10","Brighton","Burger, onion rings and iced tea","Burger","consumed","Burger","consumed","burger",,FALSE,
+"0","Restaurant A","2026-06-10","Brighton","Burger, onion rings and iced tea","onion rings","consumed","onion rings","consumed","onion rings",,FALSE,
+"0","Restaurant A","2026-06-10","Brighton","Burger, onion rings and iced tea","iced tea","consumed","iced tea","consumed","iced tea",,FALSE,
+"1","Restaurant B",,"Howell","I ate a pretzel. My father ate a hot dog.","pretzel","consumed","pretzel","consumed","pretzel",,FALSE,
+"1","Restaurant B",,"Howell","I ate a pretzel. My father ate a hot dog.","hot dog","other_person_consumed","hot dog","other_person_consumed","hot dog",,FALSE,

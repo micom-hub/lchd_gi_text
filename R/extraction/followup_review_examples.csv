@@ -1,0 +1,12 @@
+id,original_answer,food_text,food_standardized,explicit_components,respondent_relationship,review_required,review_reason
+followup_04,Macaroni and cheese,Macaroni and cheese,macaroni and cheese,,consumed,FALSE,
+followup_07,Bagel with cream cheese; orange juice,Bagel with cream cheese,bagel,cream cheese,consumed,FALSE,
+followup_07,Bagel with cream cheese; orange juice,orange juice,orange juice,,consumed,FALSE,
+followup_08,"Burrito with black beans, corn and salsa","Burrito with black beans, corn and salsa",burrito,black beans|corn|salsa,consumed,FALSE,
+followup_09,I ate a taco with cabbage. I also ate an orange.,taco with cabbage,taco,cabbage,consumed,FALSE,
+followup_09,I ate a taco with cabbage. I also ate an orange.,orange,orange,,consumed,FALSE,
+followup_10,"Salad with cucumber and feta, plus breadsticks",Salad with cucumber and feta,salad,cucumber|feta,consumed,FALSE,
+followup_10,"Salad with cucumber and feta, plus breadsticks",breadsticks,breadsticks,,consumed,FALSE,
+followup_18,I might have eaten pineapple.,pineapple,pineapple,,unclear,TRUE,unclear_relationship
+followup_19,I ate a biscuit. Not sure whether I drank coffee.,biscuit,biscuit,,consumed,FALSE,
+followup_19,I ate a biscuit. Not sure whether I drank coffee.,coffee,coffee,,unclear,TRUE,unclear_relationship
