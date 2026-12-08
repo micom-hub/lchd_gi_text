@@ -1,0 +1,4 @@
+"check","example","original_answer","review_required","review_reason"
+"Record validation flag","Restaurant A","Burger, onion rings and iced tea",TRUE,"validation_failed"
+"Record validation flag","Restaurant B","I ate a pretzel. My father ate a hot dog.",TRUE,"validation_failed"
+"Food uncertainty flag (manual test)","bagel","I might have eaten a bagel.",TRUE,"unclear_relationship"
