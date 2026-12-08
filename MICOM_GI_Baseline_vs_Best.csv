@@ -1,0 +1,3 @@
+"comparison","date_run","model","prompt","food_names_matched","correct_food_and_relationship","expected_foods","correct_pair_recall_pct","exact_cases","total_cases","exact_case_pct"
+"Original baseline",2026-11-17,"phi4-mini:3.8b","mdss_rules_v2",42,40,47,85.11,23,32,71.88
+"Best saved run",2026-11-19,"phi4:14b","mdss_rules_v4",46,46,47,97.87,30,32,93.75

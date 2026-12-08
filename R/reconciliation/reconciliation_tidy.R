@@ -315,7 +315,13 @@ tidy_reconciliation_batch <- function(batch) {
 
       tibble::tibble(
         record_id = result[["record_id"]],
-        status = result[["status"]],
+      status = result[["status"]],
+review_required = isTRUE(result[["status"]] %in% c("error", "validation_error")),
+review_reason = dplyr::case_when(
+  result[["status"]] == "error" ~ "extraction_failed",
+  result[["status"]] == "validation_error" ~ "validation_failed",
+  TRUE ~ NA_character_
+),
         valid = if (is.null(validation)) {
           FALSE
         } else {

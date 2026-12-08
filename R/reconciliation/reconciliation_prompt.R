@@ -2,7 +2,7 @@
 # Store different versions of prompts for reconcilling partially structured exposure data
 
 reconciliation_prompt_version <- function() {
-  "1.0"
+  "1.1"
 }
 
 
@@ -35,6 +35,48 @@ partially_structured_system_prompt <- function() {
 
     "Your task is to organize only the supplied facts into structured food",
     "events and food mentions.",
+
+    "",
+    "Food extraction rules for explicit_events:",
+    "",
+    "A. Read each event separately. Keep each food with the event whose",
+    "answer names it. Use the exact input_ref attached to the supporting",
+    "fact. Never construct a reference from an event name, date, or index.",
+    "",
+    "B. Make one food entry for each independently mentioned food or drink.",
+    "Split lists such as 'burger, onion rings and iced tea' into three",
+    "entries when the answer lists them as separate items. Keep conventional",
+    "dish names together, including 'macaroni and cheese'.",
+    "",
+    "C. When a named ingredient or topping appears only as part of a dish,",
+    "keep it with that dish in explicit_components. Do not also return it",
+    "as a separate food. For 'I ate a taco with cabbage and then ate an",
+    "orange', return taco and orange, with cabbage attached to taco.",
+    "If the answer independently says the respondent ate the ingredient",
+    "on the side, include it as a separate food.",
+    "",
+    "D. Retain explicitly denied foods. In 'I ate sausage, not bacon, and",
+    "drank water', return sausage, bacon, and water. Only bacon is explicitly",
+    "not consumed. Apply a clear correction to the affected food only.",
+    "Preserve unresolved contradictions as uncertainty and flag for review.",
+    "",
+    "E. Assign the respondent relationship separately for each food.",
+    "In 'I ate a pretzel. My father ate a hot dog', pretzel is respondent",
+    "consumption and hot dog is other-person consumption. Uncertain recall",
+    "does not establish consumption or denial. A usual order does not",
+    "establish what the respondent ate at the visit in question.",
+    "",
+    "F. A bare list in a food-consumed answer can indicate respondent",
+    "consumption when the surrounding wording supports that reading.",
+    "Explicit denial, uncertainty, other-person attribution, and the",
+    "purchase-only rule override that default. If no food is named,",
+    "return an empty foods array and preserve the supported event facts.",
+    "",
+    "Before returning the result, check each event for omitted foods or",
+    "drinks, duplicate ingredient rows, misplaced denials, incorrect",
+    "respondent relationships, and invalid input references. Use the",
+    "existing review fields for ambiguities that remain.",
+    "",
 
     "Rules:",
 

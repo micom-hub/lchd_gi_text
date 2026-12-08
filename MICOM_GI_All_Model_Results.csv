@@ -1,0 +1,12 @@
+"run","date_run","model","prompt_id","cases","expected_foods","predicted_foods","food_names_matched","correct_food_and_relationship","extra_foods","exact_cases","failed_calls","correct_pair_recall_pct","exact_case_pct"
+"phi_followup_20261119_171225_693468997eac",2026-11-19,"phi4:14b","mdss_rules_v4",32,47,47,46,46,1,30,0,97.9,93.8
+"phi_followup_20261119_165813_69341bcb42cf",2026-11-19,"phi4:14b","mdss_rules_v3",32,47,50,46,46,4,29,0,97.9,90.6
+"phi_followup_20261119_163708_6934199b19b4",2026-11-19,"phi4:14b","mdss_rules_v2",32,47,48,42,39,6,24,0,83,75
+"phi_followup_20261119_162137_693476291e37",2026-11-19,"llama3.1:8b","mdss_rules_v2",32,47,54,44,42,10,24,0,89.4,75
+"run_20261117_005720_53e88876d70",2026-11-17,"phi4-mini:3.8b","mdss_rules_v2",16,26,27,24,23,3,12,0,88.5,75
+"run_20261117_004129_53e85a22335a",2026-11-17,"llama3.2:3b","baseline_v1",16,26,26,24,17,2,6,0,65.4,37.5
+"run_20261117_004129_53e85a22335a",2026-11-17,"llama3.2:3b","mdss_context_v1",16,26,26,23,16,3,5,0,61.5,31.2
+"run_20261117_004129_53e85a22335a",2026-11-17,"llama3.2:3b","mdss_rules_v2",16,26,28,26,19,2,8,0,73.1,50
+"run_20261117_003120_53e82cce6d8e",2026-11-17,"llama3.2:3b","baseline_v1",16,26,26,24,17,2,6,0,65.4,37.5
+"run_20261117_003120_53e82cce6d8e",2026-11-17,"llama3.2:3b","mdss_context_v1",16,26,26,23,16,3,5,0,61.5,31.2
+"phi_followup_20261117_011839_53e83c931404",2026-11-17,"phi4-mini:3.8b","mdss_rules_v2",32,47,47,42,40,5,23,0,85.1,71.9
